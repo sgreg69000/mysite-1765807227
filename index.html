@@ -1,0 +1,1293 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Super Calculateur Métrés — V2</title>
+<style>
+  :root{
+    --bg:#0b1220;--panel:#111a2e;--line:rgba(255,255,255,.08);
+    --text:#e9eefc;--muted:#a9b6db;--muted2:#7f8bb2;
+    --primary:#7c3aed;--primary2:#5b21b6;--danger:#ef4444;
+    --r:16px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 700px at 20% 0%, rgba(124,58,237,.18), transparent 60%),
+      radial-gradient(900px 600px at 90% 10%, rgba(34,197,94,.10), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial;
+    padding:18px 14px 40px
+  }
+  .container{max-width:1040px;margin:0 auto}
+  header{
+    display:flex;gap:14px;align-items:center;justify-content:space-between;
+    padding:16px;border:1px solid var(--line);
+    border-radius:calc(var(--r)+4px);
+    background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02))
+  }
+  h1{margin:0;font-size:18px}
+  .subtitle{color:var(--muted);font-size:13px;margin-top:2px}
+  .btn{
+    border:1px solid var(--line);
+    background:rgba(255,255,255,.03);
+    color:var(--text);
+    padding:9px 12px;border-radius:14px;
+    cursor:pointer;font-weight:800;font-size:13px
+  }
+  .btn.primary{
+    border-color:rgba(124,58,237,.35);
+    background:linear-gradient(180deg,rgba(124,58,237,.95),rgba(91,33,182,.95))
+  }
+  .btn.bad{
+    border-color:rgba(239,68,68,.35);
+    background:linear-gradient(180deg,rgba(239,68,68,.95),rgba(185,28,28,.95))
+  }
+  .grid{display:grid;gap:14px;grid-template-columns:1.1fr .9fr;margin-top:14px}
+  @media (max-width:980px){.grid{grid-template-columns:1fr}}
+  .card{
+    border:1px solid var(--line);
+    border-radius:var(--r);
+    background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02));
+    overflow:hidden
+  }
+  .cardHead{
+    padding:12px 14px;border-bottom:1px solid var(--line);
+    display:flex;justify-content:space-between;gap:10px;align-items:center
+  }
+  .cardBody{padding:14px}
+  label{display:block;font-size:12px;color:var(--muted);font-weight:800;margin:10px 0 6px}
+  input,select,textarea{
+    width:100%;padding:11px 12px;border-radius:14px;border:1px solid var(--line);
+    background:rgba(10,16,30,.5);color:var(--text);font-size:14px
+  }
+  textarea{min-height:86px;resize:vertical}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:680px){.row{grid-template-columns:1fr}}
+  .pill{
+    display:inline-flex;gap:8px;align-items:center;
+    padding:7px 10px;border-radius:999px;border:1px solid var(--line);
+    background:rgba(255,255,255,.03);
+    font-size:12px;font-weight:900;color:var(--muted)
+  }
+  .mini{color:var(--muted2);font-size:12px;margin-top:2px}
+  .empty{
+    text-align:center;padding:20px;border:1px dashed rgba(255,255,255,.12);
+    border-radius:14px;color:var(--muted2)
+  }
+  .sectionTitle{font-weight:950;margin:16px 0 8px}
+  .infoBox{
+    border:1px solid var(--line);border-radius:14px;
+    background:rgba(255,255,255,.03);padding:10px 12px
+  }
+  .infoGrid{display:grid;gap:8px}
+  .infoLine{display:flex;gap:8px;flex-wrap:wrap}
+  .tag{
+    display:inline-flex;gap:6px;align-items:center;
+    border:1px solid var(--line);
+    border-radius:999px;padding:6px 9px;
+    font-size:12px;font-weight:900;color:var(--muted)
+  }
+  .copyBox{min-height:160px}
+
+  /* Résumés sans scroll horizontal */
+  .kvList{display:grid;gap:8px}
+  .kvRow{
+    display:flex;justify-content:space-between;gap:12px;align-items:center;
+    padding:10px 12px;border:1px solid var(--line);border-radius:14px;
+    background:rgba(10,16,30,.35)
+  }
+  .kvLeft{font-weight:900}
+  .kvSub{margin-top:2px;color:var(--muted2);font-size:12px;font-weight:700}
+  .kvRight{font-weight:950;white-space:nowrap}
+
+  /* Liste des lignes (cards) — aucun scroll horizontal */
+  .lineList{display:grid;gap:10px}
+  .lineCard{
+    border:1px solid var(--line);border-radius:14px;
+    background:rgba(10,16,30,.35);
+    padding:10px 12px
+  }
+  .lineTop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .lineTitle{font-weight:950}
+  .lineMeta{color:var(--muted2);font-size:12px;font-weight:800;margin-top:2px}
+  .lineValue{font-weight:950;white-space:nowrap}
+  .lineComm{color:var(--muted);font-size:12px;margin-top:8px}
+  .lineActions{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>Super Calculateur Métrés — V2</h1>
+      <div class="subtitle">Surfaces (m²), Bordures (ml), Pavés (m²), Équipements (u) — affichage complet sans curseur</div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn" id="btnImport">Importer</button>
+      <button class="btn primary" id="btnExportCSV">Export CSV</button>
+      <button class="btn primary" id="btnExportPDF">Export PDF</button>
+      <button class="btn bad" id="btnReset">Réinitialiser</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- CHANTIER -->
+    <div class="card">
+      <div class="cardHead">
+        <div>Chantier actif</div>
+        <div class="pill" id="lastUpdate">MAJ —</div>
+      </div>
+      <div class="cardBody">
+        <div class="row">
+          <div>
+            <label>Filtrer par statut</label>
+            <select id="statusFilter">
+              <option value="ALL">Tous</option>
+              <option value="EN_COURS">En cours</option>
+              <option value="TERMINE">Terminé</option>
+            </select>
+          </div>
+          <div>
+            <label>Sélectionner un chantier</label>
+            <select id="chantierSelect"></select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Numéro LYVIA</label>
+            <input id="chantierLyvia" placeholder="Ex : 202510580"/>
+          </div>
+          <div>
+            <label>Intervenant</label>
+            <input id="chantierIntervenant" placeholder="Ex : EAU DU GRAND LYON..."/>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Adresse</label>
+            <input id="chantierAdresse" placeholder="Ex : Ouest du 85 Rue Francisque Jomard"/>
+          </div>
+          <div>
+            <label>Commune</label>
+            <input id="chantierArrondissement" placeholder="Ex : Oullins"/>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Marché</label>
+            <input id="chantierMarche" placeholder="Optionnel"/>
+          </div>
+          <div>
+            <label>Code article</label>
+            <input id="chantierCodeArticle" placeholder="Optionnel"/>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Statut</label>
+            <select id="chantierStatus">
+              <option value="EN_COURS">En cours</option>
+              <option value="TERMINE">Terminé</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:10px;align-items:end;justify-content:flex-end">
+            <button class="btn primary" id="btnNewChantier">+ Nouveau chantier</button>
+            <button class="btn" id="btnSaveChantier">Enregistrer</button>
+          </div>
+        </div>
+
+        <label>Commentaire chantier</label>
+        <textarea id="chantierCommentaire" placeholder="Notes, accès, contraintes, etc."></textarea>
+      </div>
+    </div>
+
+    <!-- RÉSUMÉ -->
+    <div class="card">
+      <div class="cardHead">
+        <div>Résumé</div>
+      </div>
+      <div class="cardBody">
+        <div class="infoBox">
+          <div class="infoGrid">
+            <div class="infoLine">
+              <span class="tag" id="tagLyvia">LYVIA : —</span>
+              <span class="tag" id="tagIntervenant">Intervenant : —</span>
+            </div>
+            <div class="infoLine">
+              <span class="tag" id="tagAdresse">Adresse : —</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sectionTitle">Texte prêt à copier</div>
+        <textarea class="copyBox" id="copyText" readonly></textarea>
+
+        <div class="sectionTitle">Bordures — Résumé</div>
+        <div id="resumeBordures"></div>
+
+        <div class="sectionTitle">Pavés — Résumé</div>
+        <div id="resumePaves"></div>
+
+        <div class="sectionTitle">Surfaces — Détail</div>
+        <div id="resumeSurfaces"></div>
+
+        <div class="sectionTitle">Équipements — Détail</div>
+        <div id="resumeEquip"></div>
+      </div>
+    </div>
+
+    <!-- AJOUT POSTE -->
+    <div class="card">
+      <div class="cardHead"><div>Ajouter un poste</div></div>
+      <div class="cardBody">
+        <div class="row">
+          <div>
+            <label>Famille</label>
+            <select id="familleSelect">
+              <option value="SURFACE">Surfaces (m²)</option>
+              <option value="BORDURE">Bordures (ml)</option>
+              <option value="PAVE">Pavés (m²)</option>
+              <option value="EQUIPEMENT">Équipements (u)</option>
+            </select>
+          </div>
+          <div>
+            <label>Poste</label>
+            <select id="posteSelect"></select>
+          </div>
+        </div>
+
+        <div id="fieldsArea"></div>
+
+        <label>Commentaire (ligne)</label>
+        <input id="ligneCommentaire" placeholder="Optionnel : repère, côté, détail…"/>
+
+        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px">
+          <button class="btn primary" id="btnAddLine">+ Ajouter</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LIGNES -->
+    <div class="card">
+      <div class="cardHead">
+        <div>Lignes du chantier</div>
+        <button class="btn" id="btnClearChantier">Vider</button>
+      </div>
+      <div class="cardBody">
+        <div id="linesTableWrap"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="fileInput" accept=".csv,.xlsx,.xls" style="display:none"/>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
+
+<script>
+/* =========================
+   CATALOGUE
+========================= */
+const CATALOG = {
+  SURFACE: [
+    { id:"TROTTOIR", label:"Trottoir", unite:"m2", meta:{categorie:"Trottoir"} },
+    { id:"CHAUSSEE_LEGERE", label:"Chaussée légère", unite:"m2", meta:{categorie:"Chaussée légère"} },
+    { id:"CHAUSSEE_LOURDE", label:"Chaussée lourde", unite:"m2", meta:{categorie:"Chaussée lourde"} },
+    { id:"CHAUSSEE_SUPER_LOURDE", label:"Chaussée super lourde", unite:"m2", meta:{categorie:"Chaussée super lourde"} }
+  ],
+  BORDURE: [
+    { id:"BETON_T3", label:"Bordure béton T3", unite:"ml", meta:{materiau:"Béton", classe:"T3"} },
+    { id:"BETON_T4", label:"Bordure béton T4", unite:"ml", meta:{materiau:"Béton", classe:"T4"} },
+    { id:"BETON_T5", label:"Bordure béton T5", unite:"ml", meta:{materiau:"Béton", classe:"T5"} },
+    { id:"P1",       label:"Bordure P1",       unite:"ml", meta:{materiau:"P1"} },
+    { id:"GRANIT_15x25", label:"Bordure granit 15×25", unite:"ml", meta:{materiau:"Granit", largeur_cm:15, hauteur_cm:25} },
+    { id:"GRANIT_20x30", label:"Bordure granit 20×30", unite:"ml", meta:{materiau:"Granit", largeur_cm:20, hauteur_cm:30} },
+    { id:"GRANIT_20x35", label:"Bordure granit 20×35", unite:"ml", meta:{materiau:"Granit", largeur_cm:20, hauteur_cm:35} },
+    { id:"GRANIT_30x30", label:"Bordure granit 30×30", unite:"ml", meta:{materiau:"Granit", largeur_cm:30, hauteur_cm:30} },
+    { id:"GRANIT_AUTRE", label:"Bordure granit (Autre…)", unite:"ml", meta:{materiau:"Granit", customSize:true} }
+  ],
+  PAVE: [
+    { id:"PAVE_GRANIT_10x10", label:"Pavé granit 10×10", unite:"m2", meta:{materiau:"Granit", format:"10×10"} },
+    { id:"PAVE_GRANIT_10x20", label:"Pavé granit 10×20", unite:"m2", meta:{materiau:"Granit", format:"10×20"} },
+    { id:"PAVE_GRANIT_15x15", label:"Pavé granit 15×15", unite:"m2", meta:{materiau:"Granit", format:"15×15"} },
+    { id:"PAVE_BETON_10x10",  label:"Pavé béton 10×10",  unite:"m2", meta:{materiau:"Béton", format:"10×10"} },
+    { id:"PAVE_BETON_10x20",  label:"Pavé béton 10×20",  unite:"m2", meta:{materiau:"Béton", format:"10×20"} },
+    { id:"PAVE_BETON_20x20",  label:"Pavé béton 20×20",  unite:"m2", meta:{materiau:"Béton", format:"20×20"} },
+    { id:"PAVE_AUTRE",        label:"Pavé (Autre format…)", unite:"m2", meta:{customSize:true} }
+  ],
+  EQUIPEMENT: [
+    { id:"BOUCHE_A_CLE", label:"Bouche à clé", unite:"u", meta:{type:"Bouche à clé"} },
+    { id:"EQUIPEMENT_AUTRE", label:"Équipement (Autre…)", unite:"u", meta:{customLabel:true} }
+  ]
+};
+
+/* =========================
+   STORAGE / DATA
+========================= */
+const STORAGE_KEY="super-metre-v2";
+const SCHEMA_VERSION=7;
+
+function nowISO(){
+  const d=new Date(),p=n=>String(n).padStart(2,"0");
+  return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+function uid(p="id"){return p+"_"+Math.random().toString(16).slice(2)+Date.now().toString(16);}
+function toNum(v){
+  if(v===null||v===undefined) return 0;
+  if(typeof v==="number") return isFinite(v)?v:0;
+  const n=parseFloat(String(v).trim().replace(",","."));
+  return isFinite(n)?n:0;
+}
+function r2(n){return Math.round((n+Number.EPSILON)*100)/100;}
+function esc(s){
+  return String(s??"")
+    .replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;").replaceAll("'","&#039;");
+}
+function numToId(v){
+  if(v===null||v===undefined) return "";
+  if(typeof v==="number" && isFinite(v)){
+    const rr=Math.round(v);
+    if(Math.abs(v-rr)<1e-9) return String(rr);
+    return String(v);
+  }
+  const s=String(v).trim();
+  if(!s) return "";
+  const n=parseFloat(s.replace(",","."));
+  if(isFinite(n)){
+    const rr=Math.round(n);
+    if(Math.abs(n-rr)<1e-9) return String(rr);
+  }
+  return s;
+}
+function splitAdresseCommune(addr){
+  const s=String(addr||"").trim();
+  if(!s) return {adresse:"", commune:""};
+  const m=/\(([^)]+)\)\s*$/.exec(s);
+  if(m){
+    const commune=m[1].trim();
+    const adresse=s.replace(/\s*\([^)]+\)\s*$/,"").trim();
+    return {adresse, commune};
+  }
+  return {adresse:s, commune:""};
+}
+
+/* Normalisation robuste : enlève accents + ponctuation */
+function normKey(s){
+  return String(s||"")
+    .toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .replace(/[^a-z0-9]+/g," ")  // IMPORTANT : supprime ° ' - etc
+    .replace(/\s+/g," ")
+    .trim();
+}
+
+const DEFAULT_DATA={schemaVersion:SCHEMA_VERSION,lastUpdate:nowISO(),activeChantierId:null,chantiers:[]};
+
+function load(){
+  try{const s=localStorage.getItem(STORAGE_KEY);return s?JSON.parse(s):null}catch(e){return null;}
+}
+function migrate(raw){
+  if(!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+  raw.schemaVersion = raw.schemaVersion || 1;
+  (raw.chantiers||[]).forEach(c=>{
+    c.lyvia = c.lyvia || c.ivia || c.numero || c["Numéro Chantier"] || "";
+    delete c.ivia; delete c.numero;
+    c.intervenant = c.intervenant || "";
+    c.arrondissement = c.arrondissement || "";
+    c.lignes = c.lignes || [];
+  });
+  raw.schemaVersion=SCHEMA_VERSION;
+  raw.lastUpdate=raw.lastUpdate||nowISO();
+  raw.activeChantierId = raw.activeChantierId || (raw.chantiers?.[0]?.id ?? null);
+  return raw;
+}
+
+let DATA = migrate(load());
+
+function persist(){
+  DATA.lastUpdate = nowISO();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(DATA));
+}
+function saveAndRender(){
+  persist();
+  renderAll();
+}
+
+/* =========================
+   DOM
+========================= */
+const el=id=>document.getElementById(id);
+const chantierSelect=el("chantierSelect"),statusFilter=el("statusFilter");
+const chantierLyvia=el("chantierLyvia"),chantierIntervenant=el("chantierIntervenant");
+const chantierAdresse=el("chantierAdresse"),chantierArrondissement=el("chantierArrondissement");
+const chantierMarche=el("chantierMarche"),chantierCodeArticle=el("chantierCodeArticle");
+const chantierStatus=el("chantierStatus"),chantierCommentaire=el("chantierCommentaire");
+const familleSelect=el("familleSelect"),posteSelect=el("posteSelect"),fieldsArea=el("fieldsArea"),ligneCommentaire=el("ligneCommentaire");
+const linesTableWrap=el("linesTableWrap");
+const lastUpdate=el("lastUpdate");
+const resumeBordures=el("resumeBordures"),resumePaves=el("resumePaves"),resumeSurfaces=el("resumeSurfaces"),resumeEquip=el("resumeEquip");
+const copyText=el("copyText");
+const tagLyvia=el("tagLyvia"),tagIntervenant=el("tagIntervenant"),tagAdresse=el("tagAdresse");
+
+/* =========================
+   CORE
+========================= */
+function ensureOne(){
+  if(DATA.chantiers.length===0){
+    const c={id:uid("c"),lyvia:"",intervenant:"",adresse:"",arrondissement:"",marche:"",codeArticle:"",status:"EN_COURS",commentaire:"",lignes:[]};
+    DATA.chantiers.push(c);
+    DATA.activeChantierId=c.id;
+    persist();
+  }
+}
+function activeChantier(){
+  return DATA.chantiers.find(c=>c.id===DATA.activeChantierId)||null;
+}
+function catalogue(f){return CATALOG[f]||[];}
+
+function renderChantiersList(){
+  const filter=statusFilter.value;
+  const list=DATA.chantiers.filter(c=>filter==="ALL"?true:c.status===filter);
+  chantierSelect.innerHTML="";
+  if(list.length===0){
+    chantierSelect.disabled=true;
+    chantierSelect.innerHTML=`<option value="">— Aucun chantier —</option>`;
+    return;
+  }
+  list.forEach(c=>{
+    const op=document.createElement("option");
+    op.value=c.id;
+    const part1 = c.lyvia ? `LYVIA ${c.lyvia}` : "LYVIA —";
+    const part2 = c.intervenant ? ` | ${c.intervenant}` : "";
+    const part3 = c.adresse ? ` — ${c.adresse}` : " — Adresse…";
+    op.textContent = `${part1}${part2}${part3}`;
+    chantierSelect.appendChild(op);
+  });
+  if(!list.some(c=>c.id===DATA.activeChantierId)) DATA.activeChantierId=list[0].id;
+  chantierSelect.disabled=false;
+  chantierSelect.value=DATA.activeChantierId;
+}
+
+function renderChantierForm(){
+  const c=activeChantier(); if(!c) return;
+  chantierLyvia.value=c.lyvia||"";
+  chantierIntervenant.value=c.intervenant||"";
+  chantierAdresse.value=c.adresse||"";
+  chantierArrondissement.value=c.arrondissement||"";
+  chantierMarche.value=c.marche||"";
+  chantierCodeArticle.value=c.codeArticle||"";
+  chantierStatus.value=c.status||"EN_COURS";
+  chantierCommentaire.value=c.commentaire||"";
+  lastUpdate.textContent="MAJ "+(DATA.lastUpdate||"—");
+}
+
+function renderPosteSelect(){
+  posteSelect.innerHTML="";
+  const fam=familleSelect.value;
+  catalogue(fam).forEach(p=>{
+    const o=document.createElement("option");
+    o.value=p.id;
+    o.textContent=p.label;
+    posteSelect.appendChild(o);
+  });
+  renderFields();
+}
+
+function renderFields(){
+  const fam=familleSelect.value;
+  const poste=catalogue(fam).find(p=>p.id===posteSelect.value);
+  let html="";
+
+  if(fam==="SURFACE"){
+    html+=`<div class="row">
+      <div><label>Longueur (m)</label><input id="fLongueur" inputmode="decimal"/></div>
+      <div><label>Largeur (m)</label><input id="fLargeur" inputmode="decimal"/></div>
+    </div>`;
+  }
+
+  if(fam==="BORDURE"){
+    if(poste?.meta?.customSize){
+      html+=`<div class="row">
+        <div><label>Largeur (cm)</label><input id="fLargeurCm" inputmode="numeric"/></div>
+        <div><label>Hauteur (cm)</label><input id="fHauteurCm" inputmode="numeric"/></div>
+      </div>`;
+    }
+    html+=`<label>Longueur (ml)</label><input id="fLongueur" inputmode="decimal"/>`;
+  }
+
+  if(fam==="PAVE"){
+    if(poste?.meta?.customSize){
+      html+=`<label>Format</label><input id="fFormat" placeholder="Ex : 14×14"/>`;
+    }
+    html+=`
+      <div class="row">
+        <div>
+          <label>Mode</label>
+          <select id="fMode">
+            <option value="DIRECT">Surface directe (m²)</option>
+            <option value="DIM">Longueur × Largeur</option>
+          </select>
+        </div>
+        <div>
+          <label>Surface (m²)</label>
+          <input id="fSurface" inputmode="decimal"/>
+          <div class="mini">Si “Surface directe”.</div>
+        </div>
+      </div>
+      <div class="row" id="dimRow" style="display:none">
+        <div><label>Longueur (m)</label><input id="fLongueur" inputmode="decimal"/></div>
+        <div><label>Largeur (m)</label><input id="fLargeur" inputmode="decimal"/></div>
+      </div>
+    `;
+  }
+
+  if(fam==="EQUIPEMENT"){
+    if(poste?.meta?.customLabel){
+      html+=`<label>Libellé</label><input id="fLibelle" placeholder="Nom de l’équipement"/>`;
+    }
+    html+=`<label>Quantité (u)</label><input id="fQuantite" inputmode="numeric"/>`;
+  }
+
+  fieldsArea.innerHTML=html;
+
+  if(fam==="PAVE"){
+    const m=el("fMode"), r=el("dimRow");
+    m.addEventListener("change",()=>{r.style.display=m.value==="DIM"?"grid":"none";});
+  }
+}
+
+function groupSum(arr, keyFn, labelFn, valFn){
+  const m=new Map();
+  arr.forEach(x=>{
+    const k=keyFn(x);
+    m.set(k,(m.get(k)||0)+valFn(x));
+  });
+  return [...m.entries()].map(([k,v])=>({label:labelFn(k),value:v}))
+                        .sort((a,b)=>b.value-a.value);
+}
+
+function makeLine(){
+  const fam=familleSelect.value;
+  const poste=catalogue(fam).find(p=>p.id===posteSelect.value);
+  if(!poste) return {error:"Poste manquant."};
+
+  let lib=poste.label;
+  let unite=poste.unite;
+  let longueur=0, largeur=0, quantite=0, metre=0;
+  let extra={};
+  const comm=(ligneCommentaire.value||"").trim();
+
+  if(fam==="SURFACE"){
+    longueur=toNum(el("fLongueur")?.value);
+    largeur=toNum(el("fLargeur")?.value);
+    metre=r2(longueur*largeur);
+    if(metre<=0) return {error:"Surface invalide."};
+  }
+
+  if(fam==="BORDURE"){
+    if(poste.meta?.customSize){
+      const lc=toNum(el("fLargeurCm")?.value);
+      const hc=toNum(el("fHauteurCm")?.value);
+      if(lc>0 && hc>0){
+        lib=`Bordure granit ${lc}×${hc}`;
+        extra.largeur_cm=lc; extra.hauteur_cm=hc;
+      }
+    }
+    longueur=toNum(el("fLongueur")?.value);
+    metre=r2(longueur);
+    if(metre<=0) return {error:"Longueur invalide."};
+  }
+
+  if(fam==="PAVE"){
+    const mode=el("fMode")?.value || "DIRECT";
+    if(poste.meta?.customSize){
+      const f=(el("fFormat")?.value||"").trim();
+      if(f) lib=`Pavé ${f}`;
+    }
+    if(mode==="DIRECT"){
+      metre=r2(toNum(el("fSurface")?.value));
+    }else{
+      longueur=toNum(el("fLongueur")?.value);
+      largeur=toNum(el("fLargeur")?.value);
+      metre=r2(longueur*largeur);
+    }
+    if(metre<=0) return {error:"Surface pavés invalide."};
+  }
+
+  if(fam==="EQUIPEMENT"){
+    quantite=Math.round(toNum(el("fQuantite")?.value));
+    metre=quantite;
+    if(quantite<=0) return {error:"Quantité invalide."};
+    if(poste.meta?.customLabel){
+      const ll=(el("fLibelle")?.value||"").trim();
+      if(ll) lib=ll;
+    }
+  }
+
+  return {
+    id:uid("l"),
+    famille:fam,
+    posteId:poste.id,
+    libelle:lib,
+    unite,
+    longueur,
+    largeur,
+    quantite,
+    metre,
+    commentaire:comm,
+    meta:{...(poste.meta||{}),...extra}
+  };
+}
+
+function addLine(){
+  const c=activeChantier(); if(!c){alert("Aucun chantier.");return;}
+  const ln=makeLine();
+  if(ln.error){alert(ln.error);return;}
+  c.lignes.push(ln);
+  ligneCommentaire.value="";
+  persist();
+  renderAll();
+}
+
+function delLine(id){
+  const c=activeChantier(); if(!c) return;
+  c.lignes=(c.lignes||[]).filter(x=>x.id!==id);
+  saveAndRender();
+}
+
+function editLine(id){
+  const c=activeChantier(); if(!c) return;
+  const x=(c.lignes||[]).find(y=>y.id===id);
+  if(!x) return;
+
+  familleSelect.value=x.famille;
+  renderPosteSelect();
+  posteSelect.value=x.posteId;
+  renderFields();
+  ligneCommentaire.value=x.commentaire||"";
+
+  if(x.famille==="SURFACE"){
+    el("fLongueur").value=x.longueur||0;
+    el("fLargeur").value=x.largeur||0;
+  }
+  if(x.famille==="BORDURE"){
+    el("fLongueur").value=x.metre||x.longueur||0;
+    if(x.meta?.customSize){
+      el("fLargeurCm").value=x.meta.largeur_cm||"";
+      el("fHauteurCm").value=x.meta.hauteur_cm||"";
+    }
+  }
+  if(x.famille==="PAVE"){
+    el("fMode").value="DIRECT";
+    el("dimRow").style.display="none";
+    el("fSurface").value=x.metre||0;
+  }
+  if(x.famille==="EQUIPEMENT"){
+    el("fQuantite").value=x.metre||0;
+    if(x.posteId==="EQUIPEMENT_AUTRE" && el("fLibelle")) el("fLibelle").value=x.libelle||"";
+  }
+
+  c.lignes=(c.lignes||[]).filter(y=>y.id!==id);
+  saveAndRender();
+  alert("Ligne chargée : modifie puis clique “+ Ajouter”.");
+}
+window.delLine = delLine;
+window.editLine = editLine;
+
+function renderLines(){
+  const c=activeChantier();
+  if(!c){linesTableWrap.innerHTML=`<div class="empty">Aucun chantier.</div>`;return;}
+  const lignes=c.lignes||[];
+  if(lignes.length===0){
+    linesTableWrap.innerHTML=`<div class="empty">Aucune ligne. Ajoute un poste ci-dessus.</div>`;
+    return;
+  }
+
+  const cards = lignes.map(x=>{
+    const unit=x.unite==="m2"?"m²":(x.unite==="ml"?"ml":"u");
+    const metr = x.unite==="u"
+      ? `${Math.round(toNum(x.metre)||0)} ${unit}`
+      : `${r2(toNum(x.metre)||0).toFixed(2)} ${unit}`;
+    const details =
+      x.famille==="SURFACE" ? `L×l: ${toNum(x.longueur)||0}×${toNum(x.largeur)||0}` :
+      x.famille==="BORDURE" ? `Longueur: ${r2(toNum(x.metre)||0).toFixed(2)} ml` :
+      x.famille==="PAVE"    ? `Surface: ${r2(toNum(x.metre)||0).toFixed(2)} m²` :
+                              `Quantité: ${Math.round(toNum(x.metre)||0)} u`;
+
+    return `
+      <div class="lineCard">
+        <div class="lineTop">
+          <div>
+            <div class="lineTitle">${esc(x.libelle||"—")}</div>
+            <div class="lineMeta">${esc(x.famille||"")} • ${esc(details)}</div>
+          </div>
+          <div class="lineValue">${esc(metr)}</div>
+        </div>
+        ${x.commentaire ? `<div class="lineComm">${esc(x.commentaire)}</div>` : ``}
+        <div class="lineActions">
+          <button class="btn" onclick="editLine('${x.id}')">Modifier</button>
+          <button class="btn bad" onclick="delLine('${x.id}')">Supprimer</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  linesTableWrap.innerHTML = `<div class="lineList">${cards}</div>`;
+}
+
+function buildCopyText(c){
+  if(!c) return "";
+  const L=c.lignes||[];
+
+  const surfaces=L.filter(x=>x.famille==="SURFACE");
+  const bordures=L.filter(x=>x.famille==="BORDURE");
+  const paves=L.filter(x=>x.famille==="PAVE");
+  const equip=L.filter(x=>x.famille==="EQUIPEMENT");
+
+  const totSurf=r2(surfaces.reduce((s,x)=>s+toNum(x.metre),0));
+  const totBord=r2(bordures.reduce((s,x)=>s+toNum(x.metre),0));
+  const totPav=r2(paves.reduce((s,x)=>s+toNum(x.metre),0));
+  const totEq=Math.round(equip.reduce((s,x)=>s+toNum(x.metre),0));
+
+  const bByMat=groupSum(bordures, x=>(x.meta?.materiau||"Autre"), k=>k, x=>toNum(x.metre));
+  const bByLib=groupSum(bordures, x=>(x.libelle||"—"), k=>k, x=>toNum(x.metre));
+  const pByMat=groupSum(paves, x=>(x.meta?.materiau||"Autre"), k=>k, x=>toNum(x.metre));
+  const pByLib=groupSum(paves, x=>(x.libelle||"—"), k=>k, x=>toNum(x.metre));
+  const sBy=groupSum(surfaces, x=>(x.libelle||"—"), k=>k, x=>toNum(x.metre));
+  const eBy=groupSum(equip, x=>(x.libelle||"—"), k=>k, x=>toNum(x.metre));
+
+  const lines=[];
+  lines.push(`LYVIA : ${c.lyvia||"—"}`);
+  lines.push(`Intervenant : ${c.intervenant||"—"}`);
+  lines.push(`Adresse : ${c.adresse||"—"}${c.arrondissement?(" ("+c.arrondissement+")"):""}`);
+  lines.push("");
+  lines.push(`TOTAL Surfaces : ${totSurf.toFixed(2)} m²`);
+  lines.push(`TOTAL Bordures : ${totBord.toFixed(2)} ml`);
+  lines.push(`TOTAL Pavés : ${totPav.toFixed(2)} m²`);
+  lines.push(`TOTAL Équipements : ${totEq} u`);
+  lines.push("");
+  lines.push("BORDURES (ml) — par matériau :");
+  bByMat.forEach(g=>lines.push(`- ${g.label} : ${r2(g.value).toFixed(2)} ml`));
+  lines.push("BORDURES — détail :");
+  bByLib.forEach(g=>lines.push(`- ${g.label} : ${r2(g.value).toFixed(2)} ml`));
+  lines.push("");
+  lines.push("PAVÉS (m²) — par matériau :");
+  pByMat.forEach(g=>lines.push(`- ${g.label} : ${r2(g.value).toFixed(2)} m²`));
+  lines.push("PAVÉS — détail :");
+  pByLib.forEach(g=>lines.push(`- ${g.label} : ${r2(g.value).toFixed(2)} m²`));
+  lines.push("");
+  lines.push("SURFACES (m²) :");
+  sBy.forEach(g=>lines.push(`- ${g.label} : ${r2(g.value).toFixed(2)} m²`));
+  lines.push("");
+  lines.push("ÉQUIPEMENTS (u) :");
+  eBy.forEach(g=>lines.push(`- ${g.label} : ${Math.round(g.value)} u`));
+  return lines.join("\n");
+}
+
+function renderSynthese(){
+  const c=activeChantier();
+  if(!c){
+    tagLyvia.textContent="LYVIA : —";
+    tagIntervenant.textContent="Intervenant : —";
+    tagAdresse.textContent="Adresse : —";
+    copyText.value="";
+    resumeBordures.innerHTML=resumePaves.innerHTML=resumeSurfaces.innerHTML=resumeEquip.innerHTML=`<div class="empty">Aucun chantier actif.</div>`;
+    return;
+  }
+
+  tagLyvia.textContent = `LYVIA : ${c.lyvia||"—"}`;
+  tagIntervenant.textContent = `Intervenant : ${c.intervenant||"—"}`;
+  const addr = `${c.adresse||"—"}${c.arrondissement?(" ("+c.arrondissement+")"):""}`;
+  tagAdresse.textContent = `Adresse : ${addr}`;
+
+  const L=c.lignes||[];
+  copyText.value = buildCopyText(c);
+
+  // Bordures
+  const bLines=L.filter(x=>x.famille==="BORDURE");
+  const bTot=r2(bLines.reduce((s,x)=>s+toNum(x.metre),0));
+  const bByMat=groupSum(bLines, x=>(x.meta?.materiau||"Autre"), k=>k, x=>toNum(x.metre));
+  const bByLib=groupSum(bLines, x=>(x.libelle||"—"), k=>k, x=>toNum(x.metre));
+  resumeBordures.innerHTML = bLines.length ? `
+    <div class="kvList">
+      <div class="kvRow"><div class="kvLeft">TOTAL Bordures</div><div class="kvRight">${bTot.toFixed(2)} ml</div></div>
+      ${bByMat.map(g=>{
+        const pct=bTot>0?Math.round(g.value/bTot*100):0;
+        return `<div class="kvRow">
+          <div><div class="kvLeft">${esc(g.label)}</div><div class="kvSub">${pct}%</div></div>
+          <div class="kvRight">${r2(g.value).toFixed(2)} ml</div>
+        </div>`;
+      }).join("")}
+      ${bByLib.length?`<div class="kvRow"><div class="kvLeft">Détail formats</div><div class="kvRight"></div></div>`:""}
+      ${bByLib.map(g=>`
+        <div class="kvRow">
+          <div class="kvLeft">${esc(g.label)}</div>
+          <div class="kvRight">${r2(g.value).toFixed(2)} ml</div>
+        </div>
+      `).join("")}
+    </div>
+  ` : `<div class="empty">Aucune bordure.</div>`;
+
+  // Pavés
+  const pLines=L.filter(x=>x.famille==="PAVE");
+  const pTot=r2(pLines.reduce((s,x)=>s+toNum(x.metre),0));
+  const pByMat=groupSum(pLines, x=>(x.meta?.materiau||"Autre"), k=>k, x=>toNum(x.metre));
+  const pByLib=groupSum(pLines, x=>(x.libelle||"—"), k=>k, x=>toNum(x.metre));
+  resumePaves.innerHTML = pLines.length ? `
+    <div class="kvList">
+      <div class="kvRow"><div class="kvLeft">TOTAL Pavés</div><div class="kvRight">${pTot.toFixed(2)} m²</div></div>
+      ${pByMat.map(g=>{
+        const pct=pTot>0?Math.round(g.value/pTot*100):0;
+        return `<div class="kvRow">
+          <div><div class="kvLeft">${esc(g.label)}</div><div class="kvSub">${pct}%</div></div>
+          <div class="kvRight">${r2(g.value).toFixed(2)} m²</div>
+        </div>`;
+      }).join("")}
+      ${pByLib.length?`<div class="kvRow"><div class="kvLeft">Détail formats</div><div class="kvRight"></div></div>`:""}
+      ${pByLib.map(g=>`
+        <div class="kvRow">
+          <div class="kvLeft">${esc(g.label)}</div>
+          <div class="kvRight">${r2(g.value).toFixed(2)} m²</div>
+        </div>
+      `).join("")}
+    </div>
+  ` : `<div class="empty">Aucun pavé.</div>`;
+
+  // Surfaces
+  const sLines=L.filter(x=>x.famille==="SURFACE");
+  const sTot=r2(sLines.reduce((s,x)=>s+toNum(x.metre),0));
+  const sBy=groupSum(sLines, x=>(x.libelle||"—"), k=>k, x=>toNum(x.metre));
+  resumeSurfaces.innerHTML = sLines.length ? `
+    <div class="kvList">
+      <div class="kvRow"><div class="kvLeft">TOTAL Surfaces</div><div class="kvRight">${sTot.toFixed(2)} m²</div></div>
+      ${sBy.map(g=>`
+        <div class="kvRow">
+          <div class="kvLeft">${esc(g.label)}</div>
+          <div class="kvRight">${r2(g.value).toFixed(2)} m²</div>
+        </div>
+      `).join("")}
+    </div>
+  ` : `<div class="empty">Aucune surface.</div>`;
+
+  // Équipements
+  const eLines=L.filter(x=>x.famille==="EQUIPEMENT");
+  const eTot=Math.round(eLines.reduce((s,x)=>s+toNum(x.metre),0));
+  const eBy=groupSum(eLines, x=>(x.libelle||"—"), k=>k, x=>toNum(x.metre));
+  resumeEquip.innerHTML = eLines.length ? `
+    <div class="kvList">
+      <div class="kvRow"><div class="kvLeft">TOTAL Équipements</div><div class="kvRight">${eTot} u</div></div>
+      ${eBy.map(g=>`
+        <div class="kvRow">
+          <div class="kvLeft">${esc(g.label)}</div>
+          <div class="kvRight">${Math.round(g.value)} u</div>
+        </div>
+      `).join("")}
+    </div>
+  ` : `<div class="empty">Aucun équipement.</div>`;
+}
+
+function renderAll(){
+  ensureOne();
+  renderChantiersList();
+  renderChantierForm();
+  renderPosteSelect();
+  renderLines();
+  renderSynthese();
+}
+
+/* =========================
+   CHANTIER ACTIONS
+========================= */
+function newChantier(){
+  DATA.chantiers.unshift({id:uid("c"),lyvia:"",intervenant:"",adresse:"",arrondissement:"",marche:"",codeArticle:"",status:"EN_COURS",commentaire:"",lignes:[]});
+  DATA.activeChantierId=DATA.chantiers[0].id;
+  saveAndRender();
+}
+function saveChantier(){
+  const c=activeChantier(); if(!c) return;
+  c.lyvia=(chantierLyvia.value||"").trim();
+  c.intervenant=(chantierIntervenant.value||"").trim();
+  c.adresse=(chantierAdresse.value||"").trim();
+  c.arrondissement=(chantierArrondissement.value||"").trim();
+  c.marche=(chantierMarche.value||"").trim();
+  c.codeArticle=(chantierCodeArticle.value||"").trim();
+  c.status=chantierStatus.value||"EN_COURS";
+  c.commentaire=(chantierCommentaire.value||"").trim();
+  saveAndRender();
+}
+function clearChantier(){
+  const c=activeChantier(); if(!c) return;
+  if(!confirm("Vider toutes les lignes du chantier ?")) return;
+  c.lignes=[];
+  saveAndRender();
+}
+
+/* =========================
+   EXPORT / IMPORT
+========================= */
+function exportCSV(){
+  const rows=[["Lyvia","Intervenant","Adresse","Commune","Marche","CodeArticle","Statut","CommentaireChantier","Famille","Poste","Unite","Longueur","Largeur","Quantite","Metre","CommentaireLigne"]];
+  DATA.chantiers.forEach(c=>{
+    (c.lignes||[]).forEach(l=>{
+      rows.push([
+        c.lyvia||"", c.intervenant||"", c.adresse||"", c.arrondissement||"",
+        c.marche||"", c.codeArticle||"", c.status||"",
+        String(c.commentaire||"").replace(/\n/g," "),
+        l.famille||"", l.libelle||"", l.unite||"",
+        l.longueur??"", l.largeur??"", l.quantite??"", l.metre??"",
+        String(l.commentaire||"").replace(/\n/g," ")
+      ]);
+    });
+  });
+  const sep=";";
+  const csv=rows.map(r=>r.map(x=>{
+    const s=String(x??"");
+    return (s.includes(sep)||s.includes('"')||s.includes("\n")) ? `"${s.replace(/"/g,'""')}"` : s;
+  }).join(sep)).join("\n");
+
+  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download=`metres_${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function parseCSV(text){
+  const sep=text.includes(";")?";":",";
+  const lines=text.split(/\r?\n/).filter(Boolean);
+  const out=[];
+  let headers=null;
+  function split(line){
+    const r=[]; let cur="", q=false;
+    for(let i=0;i<line.length;i++){
+      const ch=line[i];
+      if(ch==='"'){
+        if(q && line[i+1]==='"'){cur+='"'; i++;} else q=!q;
+      } else if(!q && ch===sep){
+        r.push(cur); cur="";
+      } else cur+=ch;
+    }
+    r.push(cur);
+    return r.map(s=>s.trim());
+  }
+  lines.forEach((ln,i)=>{
+    const cols=split(ln);
+    if(i===0){headers=cols; return;}
+    const obj={}; headers.forEach((h,j)=>obj[h]=cols[j]??"");
+    out.push(obj);
+  });
+  return out;
+}
+
+/* getAny : match exact + normalized */
+function getAny(r, candidates){
+  const keys = Object.keys(r||{});
+  for(const c of candidates){
+    if(r[c]!==undefined) return r[c];
+  }
+  const nMap = new Map(keys.map(k=>[normKey(k), k]));
+  for(const c of candidates){
+    const nk = normKey(c);
+    if(nMap.has(nk)) return r[nMap.get(nk)];
+  }
+  return "";
+}
+
+/* Header row detection : accepte "Numéro Chantier" */
+function findHeaderRowIndex(aoa){
+  for(let i=0;i<aoa.length;i++){
+    const row=aoa[i]||[];
+    const joined=row.map(c=>normKey(c)).join(" | ");
+    if(joined.includes("lyvia")) return i;
+    if(joined.includes("numero chantier")) return i;
+    if(joined.includes("numero") && joined.includes("chantier")) return i;
+    if(joined.includes("adresse") && joined.includes("chantier")) return i;
+  }
+  return 0;
+}
+
+function sheetToObjectsRobust(ws){
+  const aoa = XLSX.utils.sheet_to_json(ws,{header:1, defval:""});
+  if(!aoa || aoa.length===0) return [];
+  const hIdx = findHeaderRowIndex(aoa);
+  const headers = (aoa[hIdx]||[]).map(h=>String(h||"").trim());
+  const rows = [];
+  for(let r=hIdx+1;r<aoa.length;r++){
+    const line=aoa[r]||[];
+    if(line.every(v=>String(v||"").trim()==="")) continue;
+    const obj={};
+    for(let c=0;c<headers.length;c++){
+      const k=headers[c] || `col_${c}`;
+      obj[k]=line[c] ?? "";
+    }
+    rows.push(obj);
+  }
+  return rows;
+}
+
+/* IMPORT — version corrigée : "Numéro Chantier" => LYVIA */
+function importRows(rows){
+  const map=new Map();
+  let created=0, merged=0;
+
+  // Détection présence colonnes "lignes" (métrés) ; sinon import chantiers seuls
+  const allKeys = new Set();
+  rows.forEach(r=>Object.keys(r||{}).forEach(k=>allKeys.add(normKey(k))));
+  const hasLineSignals =
+    [...allKeys].some(k=>k.includes("famille")) ||
+    [...allKeys].some(k=>k.includes("poste")) ||
+    [...allKeys].some(k=>k.includes("unite")) ||
+    [...allKeys].some(k=>k.includes("metre")) ||
+    [...allKeys].some(k=>k.includes("metre")) ||
+    [...allKeys].some(k=>k.includes("surface")) ||
+    [...allKeys].some(k=>k.includes("quantite")) ||
+    [...allKeys].some(k=>k.includes("qte"));
+
+  rows.forEach(r=>{
+    // IMPORTANT : ici on lit LYVIA depuis "Numéro Chantier" si besoin
+    const lyvia = numToId(getAny(r, [
+      "Lyvia","LYVIA","N° LYVIA","No LYVIA","Numero LYVIA","Numéro LYVIA","N Lyvia",
+      "Numéro Chantier","Numero Chantier","N° Chantier","No Chantier","Chantier","Num chantier","Numero"
+    ]));
+
+    const intervenant = String(getAny(r, ["Intervenant","INTERVENANT"])||"").trim();
+
+    const adresseRaw = String(getAny(r, ["Adresse","ADRESSE","address"])||"").trim();
+    const communeRaw = String(getAny(r, ["Commune","Ville","Arrondissement"])||"").trim();
+    const {adresse, commune} = splitAdresseCommune(adresseRaw);
+    const arrondissement = communeRaw || commune || "";
+
+    // commentaire chantier utile pour ton export : "Hiérarchie structurelle"
+    const hier = String(getAny(r, ["Hiérarchie structurelle","Hierarchie structurelle","Hiérarchie","Hierarchie"])||"").trim();
+
+    // ignore lignes vides
+    if(!lyvia && !adresse && !intervenant) return;
+
+    const key = `${lyvia}|${adresse}|${intervenant}`;
+    if(!map.has(key)){
+      map.set(key,{
+        id:uid("c"),
+        lyvia: lyvia || "",
+        intervenant: intervenant || "",
+        adresse: adresse || "",
+        arrondissement: arrondissement || "",
+        marche:String(getAny(r, ["Marché","Marche"])||"").trim(),
+        codeArticle:String(getAny(r, ["Code","Code article","CodeArticle"])||"").trim(),
+        status:"EN_COURS",
+        commentaire: hier || "",
+        lignes:[]
+      });
+    } else {
+      // si chantier déjà en map : on complète champs vides
+      const c0=map.get(key);
+      if(!c0.lyvia && lyvia) c0.lyvia=lyvia;
+      if(!c0.intervenant && intervenant) c0.intervenant=intervenant;
+      if(!c0.adresse && adresse) c0.adresse=adresse;
+      if(!c0.arrondissement && arrondissement) c0.arrondissement=arrondissement;
+      if(!c0.commentaire && hier) c0.commentaire=hier;
+    }
+
+    // Si le fichier contient des colonnes de métrés, on tente d’importer des lignes
+    if(hasLineSignals){
+      const c=map.get(key);
+
+      const unite = String(getAny(r, ["Unite","Unité","unite","unité"])||"").trim();
+      const poste = String(getAny(r, ["Poste","Libelle","Libellé","poste","libelle","Type"])||"").trim();
+      const famille = String(getAny(r, ["Famille","famille"])||"").trim();
+      const metreRaw = getAny(r, ["métré","metré","metre","Métré","Metre","Surface","Quantité","Qte","Qté"]);
+      const metre = toNum(metreRaw);
+
+      // si pas de métré : on ne crée pas de ligne, mais on garde le chantier
+      if(metre>0 && (poste || famille || unite)){
+        const fam = famille ? famille.toUpperCase() : (unite ? (unite==="ml"?"BORDURE":(unite==="u"?"EQUIPEMENT":"SURFACE")) : "SURFACE");
+        const un = unite ? unite : (fam==="BORDURE" ? "ml" : (fam==="EQUIPEMENT" ? "u" : "m2"));
+        const lib = poste || "Ligne importée";
+
+        c.lignes.push({
+          id:uid("l"),
+          famille: fam,
+          posteId:"IMPORTED",
+          libelle: lib,
+          unite: un,
+          longueur: 0,
+          largeur: 0,
+          quantite: 0,
+          metre: (un==="u") ? Math.round(metre) : r2(metre),
+          commentaire:"",
+          meta:{imported:true}
+        });
+      }
+    }
+  });
+
+  const list=[...map.values()].filter(c=>c.lyvia || c.adresse || c.intervenant);
+  if(!list.length){
+    alert("Aucune donnée importable (vérifie la colonne Numéro Chantier / LYVIA).");
+    return;
+  }
+
+  list.forEach(ic=>{
+    const ex=DATA.chantiers.find(c=>
+      (String(c.lyvia||"")===String(ic.lyvia||"")) &&
+      (String(c.adresse||"")===String(ic.adresse||"")) &&
+      (String(c.intervenant||"")===String(ic.intervenant||""))
+    );
+    if(ex){
+      // merge
+      if(!ex.lyvia && ic.lyvia) ex.lyvia=ic.lyvia;
+      if(!ex.intervenant && ic.intervenant) ex.intervenant=ic.intervenant;
+      if(!ex.adresse && ic.adresse) ex.adresse=ic.adresse;
+      if(!ex.arrondissement && ic.arrondissement) ex.arrondissement=ic.arrondissement;
+      if(!ex.commentaire && ic.commentaire) ex.commentaire=ic.commentaire;
+      ex.lignes = (ex.lignes||[]).concat(ic.lignes||[]);
+      merged++;
+    } else {
+      DATA.chantiers.push(ic);
+      created++;
+    }
+  });
+
+  // active chantier = dernier importé (plus pratique)
+  DATA.activeChantierId = list[0].id;
+
+  saveAndRender();
+  alert(`Import terminé : ${created} nouveau(x) chantier(s), ${merged} fusion(s).`);
+}
+
+function exportPDF(){
+  const c=activeChantier(); if(!c){alert("Aucun chantier.");return;}
+  if(!window.jspdf || !window.jspdf.jsPDF){alert("PDF: librairie non chargée (réseau bloqué).");return;}
+  const { jsPDF } = window.jspdf;
+  const doc=new jsPDF({orientation:"portrait",unit:"mm",format:"a4"});
+  doc.setFont("helvetica","bold"); doc.setFontSize(14);
+  doc.text(`Métrés — LYVIA ${c.lyvia||"—"}`,14,16);
+  doc.setFont("helvetica","normal"); doc.setFontSize(10);
+  doc.text(`Intervenant : ${c.intervenant||"—"}`,14,22);
+  doc.text(`Adresse : ${c.adresse||"—"}${c.arrondissement?(" ("+c.arrondissement+")"):""}`,14,27);
+  doc.text(`Export : ${nowISO()}`,14,32);
+
+  const L=c.lignes||[];
+  const blocks=[
+    ["Surfaces (m²)", L.filter(x=>x.famille==="SURFACE")],
+    ["Bordures (ml)", L.filter(x=>x.famille==="BORDURE")],
+    ["Pavés (m²)",    L.filter(x=>x.famille==="PAVE")],
+    ["Équipements (u)",L.filter(x=>x.famille==="EQUIPEMENT")]
+  ];
+
+  let y=38;
+  blocks.forEach(([title,arr])=>{
+    if(!arr.length) return;
+    doc.setFont("helvetica","bold"); doc.setFontSize(11);
+    doc.text(title,14,y);
+
+    const body=arr.map(x=>{
+      const u=x.unite==="m2"?"m²":(x.unite==="ml"?"ml":"u");
+      const metr = x.unite==="u" ? `${Math.round(toNum(x.metre)||0)} ${u}` : `${r2(toNum(x.metre)||0).toFixed(2)} ${u}`;
+      const details = x.famille==="SURFACE" ? `L×l: ${toNum(x.longueur)||0}×${toNum(x.largeur)||0}` :
+                      x.famille==="BORDURE" ? `Long: ${r2(toNum(x.metre)||0).toFixed(2)} ml` :
+                      x.famille==="PAVE"    ? `Surf: ${r2(toNum(x.metre)||0).toFixed(2)} m²` :
+                                              `Qté: ${Math.round(toNum(x.metre)||0)} u`;
+      return [x.libelle||"—", details, metr, x.commentaire||""];
+    });
+
+    doc.autoTable({
+      startY:y+3,
+      head:[["Poste","Détails","Métré","Comm"]],
+      body,
+      styles:{font:"helvetica",fontSize:9,cellPadding:2.3},
+      headStyles:{fillColor:[30,41,59]},
+      theme:"striped",
+      margin:{left:14,right:14}
+    });
+    y=doc.lastAutoTable.finalY+8;
+  });
+
+  if(c.commentaire){
+    doc.setFont("helvetica","bold"); doc.setFontSize(11);
+    doc.text("Commentaire chantier",14,y);
+    doc.setFont("helvetica","normal"); doc.setFontSize(10);
+    doc.text(doc.splitTextToSize(c.commentaire,180),14,y+5);
+  }
+
+  doc.save(`metres_LYVIA_${c.lyvia||"chantier"}_${new Date().toISOString().slice(0,10)}.pdf`);
+}
+
+/* =========================
+   EVENTS
+========================= */
+el("btnNewChantier").addEventListener("click", newChantier);
+el("btnSaveChantier").addEventListener("click", saveChantier);
+el("btnClearChantier").addEventListener("click", clearChantier);
+el("btnAddLine").addEventListener("click", addLine);
+
+statusFilter.addEventListener("change", ()=>{renderChantiersList();renderChantierForm();renderLines();renderSynthese(); persist();});
+chantierSelect.addEventListener("change", ()=>{
+  DATA.activeChantierId=chantierSelect.value;
+  persist();
+  renderAll();
+});
+
+familleSelect.addEventListener("change", renderPosteSelect);
+posteSelect.addEventListener("change", renderFields);
+
+el("btnExportCSV").addEventListener("click", exportCSV);
+el("btnExportPDF").addEventListener("click", exportPDF);
+
+el("btnReset").addEventListener("click", ()=>{
+  if(!confirm("Réinitialiser TOUT ?")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  DATA = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  ensureOne();
+  saveAndRender();
+});
+
+el("btnImport").addEventListener("click", ()=> el("fileInput").click());
+el("fileInput").addEventListener("change", ()=>{
+  const f=el("fileInput").files?.[0];
+  if(!f) return;
+  const name=f.name.toLowerCase();
+
+  if(name.endsWith(".csv")){
+    const r=new FileReader();
+    r.onload=e=>{importRows(parseCSV(String(e.target.result||"")));};
+    r.readAsText(f,"utf-8");
+  } else if(name.endsWith(".xlsx")||name.endsWith(".xls")){
+    if(typeof XLSX==="undefined"){alert("Import Excel: librairie non chargée (réseau bloqué)."); return;}
+    const r=new FileReader();
+    r.onload=e=>{
+      const data=new Uint8Array(e.target.result);
+      const wb=XLSX.read(data,{type:"array"});
+      const ws=wb.Sheets[wb.SheetNames[0]];
+      const rows=sheetToObjectsRobust(ws);
+      importRows(rows);
+    };
+    r.readAsArrayBuffer(f);
+  } else {
+    alert("Utilise .csv, .xlsx ou .xls");
+  }
+  el("fileInput").value="";
+});
+
+/* =========================
+   INIT
+========================= */
+ensureOne();
+renderAll();
+</script>
+</body>
+</html>
